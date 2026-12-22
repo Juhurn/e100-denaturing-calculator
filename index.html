@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#173f32">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>E100 Denaturing Calculator</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--green:#173f32;--green2:#245b46;--bg:#f3f6f4;--line:#dce5df;--muted:#68776e;--white:#fff}
+*{box-sizing:border-box;font-family:'Nunito',Arial,sans-serif}
+html,body,button,input,select,textarea{font-family:'Nunito',Arial,sans-serif}
+body{margin:0;background:var(--bg);font-family:'Nunito',Arial,sans-serif;color:#18251e}
+header{background:linear-gradient(135deg,var(--green),var(--green2));color:white;padding:24px 18px 28px}
+.wrap{max-width:1100px;margin:auto}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1{font-size:clamp(23px,4vw,34px);margin:0;font-weight:900;letter-spacing:.3px}
+.sub{margin:5px 0 0;color:#d5e6db;font-size:13px}
+.pill{font-size:11px;font-weight:800;letter-spacing:.7px;border:1px solid #ffffff55;border-radius:30px;padding:7px 11px}
+main{max-width:1100px;margin:20px auto;padding:0 14px 36px}
+.note{background:#e7f0e9;border:1px solid #cbdccf;color:#284d37;border-radius:12px;padding:12px 14px;font-size:13px;margin-bottom:16px}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:18px 2px 10px;gap:10px}
+.section-head h2{font-size:18px;margin:0;font-weight:900}
+.section-head span{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tank{background:var(--white);border:1px solid var(--line);border-radius:15px;padding:14px;box-shadow:0 2px 8px #173f3209}
+.tank-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.tank-name{font-weight:900;font-size:18px;color:var(--green)}
+.status{font-size:10px;font-weight:800;color:#849087;background:#f0f3f1;border-radius:20px;padding:4px 8px}
+label{display:block;font-size:11px;color:var(--muted);font-weight:800;margin-bottom:5px}
+input{width:100%;border:1px solid #cfdad2;border-radius:9px;padding:11px 10px;font:700 16px 'Nunito',Arial,sans-serif;color:#17251d;background:#fff;outline:none}
+input:focus{border-color:#43845b;box-shadow:0 0 0 3px #43845b20}
+.unit{font-size:10px;color:#87938b;margin-top:3px}
+.results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:12px}
+.result{background:#f4f7f5;border-radius:9px;padding:8px 7px;min-width:0}
+.result small{display:block;color:#718077;font-size:10px;font-weight:800;margin-bottom:3px}
+.result strong{display:block;font-size:clamp(12px,2.4vw,15px);overflow-wrap:anywhere;color:#1d3929}
+.total{margin-top:18px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 3px 12px #173f320c}
+.total h2{margin:0 0 12px;font-size:19px}
+.total-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.total-box{background:#f1f5f2;border-radius:11px;padding:11px}
+.total-box small{display:block;color:var(--muted);font-size:11px;font-weight:800}
+.total-box strong{display:block;font-size:clamp(14px,2.8vw,20px);margin-top:4px;overflow-wrap:anywhere}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}
+button{border:0;border-radius:10px;padding:11px 16px;font:800 13px 'Nunito',Arial,sans-serif;cursor:pointer}
+.primary{background:var(--green);color:#fff}.secondary{background:#e9efeb;color:#254332}
+footer{text-align:center;color:#89948d;font-size:11px;padding:20px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:520px){.grid{grid-template-columns:1fr}.total-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.top{align-items:flex-start}.pill{white-space:nowrap}}
+@media print{body{background:#fff}header{padding:14px}.tank,.total{box-shadow:none;break-inside:avoid}.actions{display:none}.grid{grid-template-columns:repeat(3,1fr)}main{margin-top:10px}}
+</style>
+</head>
+<body>
+<header><div class="wrap top"><div><h1>E100 DENATURING CALCULATOR</h1><p class="sub">COT / Tank input · Automatic per-tank computation</p></div><div class="pill">12 TANKS</div></div></header>
+<main>
+<div class="note"><b>How to use:</b> Enter the E100 volume (L) for each tank. R88, E98, and DCI are calculated automatically for that tank.</div>
+<div class="section-head"><h2>Tank Inputs & Results</h2><span>All volumes in liters unless indicated</span></div>
+<div class="grid" id="tanks"></div>
+<section class="total">
+<h2>Grand Total — All Tanks</h2>
+<div class="total-grid">
+<div class="total-box"><small>E100</small><strong id="totalE100">0.000 L</strong></div>
+<div class="total-box"><small>R88</small><strong id="totalR88">0.000 L</strong></div>
+<div class="total-box"><small>E98</small><strong id="totalE98">0.000 L</strong></div>
+<div class="total-box"><small>DCI</small><strong id="totalDCI">0.000 mL</strong></div>
+</div>
+<div class="actions"><button class="secondary" onclick="clearAll()">CLEAR ALL</button><button class="primary" onclick="window.print()">PRINT / SAVE PDF</button></div>
+</section>
+<footer>Calculation basis: R88 = E100 × (0.20 ÷ 0.98) · E98 = E100 + R88 · DCI = E100 ÷ 1,000 × 86</footer>
+</main>
+<script>
+const tankNames=['1P','1S','2P','2S','3P','3S','4P','4S','5P','5S','6P','6S'];
+const fmt=(n)=>Number(n).toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3});
+const container=document.getElementById('tanks');
+tankNames.forEach(t=>{
+ const card=document.createElement('section');card.className='tank';
+ card.innerHTML=`<div class="tank-head"><div class="tank-name">TANK ${t}</div><div class="status" id="status-${t}">NO INPUT</div></div>
+ <label for="e100-${t}">E100 INPUT (L)</label><input id="e100-${t}" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter COT volume" oninput="calculate('${t}')"><div class="unit">Input volume from COT / tank</div>
+ <div class="results">
+ <div class="result"><small>R88 (L)</small><strong id="r88-${t}">—</strong></div>
+ <div class="result"><small>E98 (L)</small><strong id="e98-${t}">—</strong></div>
+ <div class="result"><small>DCI (mL)</small><strong id="dci-${t}">—</strong></div>
+ </div>`;
+ container.appendChild(card);
+});
+function calculate(t){
+ const raw=document.getElementById(`e100-${t}`).value;
+ const status=document.getElementById(`status-${t}`);
+ if(raw.trim()==='' || !Number.isFinite(Number(raw)) || Number(raw)<0){
+  ['r88','e98','dci'].forEach(k=>document.getElementById(`${k}-${t}`).textContent='—');
+  status.textContent='NO INPUT';status.style.color='#849087';status.style.background='#f0f3f1';
+ }else{
+  const e=Number(raw),r=e*0.2/0.98, e98=e+r,d=e/1000*86;
+  document.getElementById(`r88-${t}`).textContent=fmt(r);
+  document.getElementById(`e98-${t}`).textContent=fmt(e98);
+  document.getElementById(`dci-${t}`).textContent=fmt(d);
+  status.textContent='CALCULATED';status.style.color='#24613b';status.style.background='#e5f2e8';
+ }
+ updateTotals();
+}
+function updateTotals(){
+ let e=0,r=0,e98=0,d=0;
+ tankNames.forEach(t=>{
+  const raw=document.getElementById(`e100-${t}`).value;
+  if(raw.trim()!=='' && Number.isFinite(Number(raw)) && Number(raw)>=0){
+   const x=Number(raw);e+=x;r+=x*0.2/0.98;e98+=x+x*0.2/0.98;d+=x/1000*86;
+  }
+ });
+ document.getElementById('totalE100').textContent=fmt(e)+' L';
+ document.getElementById('totalR88').textContent=fmt(r)+' L';
+ document.getElementById('totalE98').textContent=fmt(e98)+' L';
+ document.getElementById('totalDCI').textContent=fmt(d)+' mL';
+}
+function clearAll(){tankNames.forEach(t=>{document.getElementById(`e100-${t}`).value='';calculate(t)});updateTotals()}
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("service-worker.js").catch(()=>{}));}</script>
+</body>
+</html>
