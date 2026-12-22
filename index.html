@@ -55,20 +55,20 @@ footer{text-align:center;color:#89948d;font-size:11px;padding:20px}
 <body>
 <header><div class="wrap top"><div><h1>E100 DENATURING CALCULATOR</h1><p class="sub">COT / Tank input · Automatic per-tank computation</p></div><div class="pill">12 TANKS</div></div></header>
 <main>
-<div class="note"><b>How to use:</b> Enter the E100 volume (L) for each tank. R88, E98, and DCI are calculated automatically for that tank.</div>
-<div class="section-head"><h2>Tank Inputs & Results</h2><span>All volumes in liters unless indicated</span></div>
+<div class="note"><b>How to use:</b> Enter the E100 volume (kL) for each tank. R88 and E98 are shown in kL; DCI is shown in liters.</div>
+<div class="section-head"><h2>Tank Inputs & Results</h2><span>E100, R88 & E98 in kL · DCI in L</span></div>
 <div class="grid" id="tanks"></div>
 <section class="total">
 <h2>Grand Total — All Tanks</h2>
 <div class="total-grid">
-<div class="total-box"><small>E100</small><strong id="totalE100">0.000 L</strong></div>
-<div class="total-box"><small>R88</small><strong id="totalR88">0.000 L</strong></div>
-<div class="total-box"><small>E98</small><strong id="totalE98">0.000 L</strong></div>
-<div class="total-box"><small>DCI</small><strong id="totalDCI">0.000 mL</strong></div>
+<div class="total-box"><small>E100 (kL)</small><strong id="totalE100">0.000 kL</strong></div>
+<div class="total-box"><small>R88 (kL)</small><strong id="totalR88">0.000 kL</strong></div>
+<div class="total-box"><small>E98 (kL)</small><strong id="totalE98">0.000 kL</strong></div>
+<div class="total-box"><small>DCI (L)</small><strong id="totalDCI">0.000 L</strong></div>
 </div>
 <div class="actions"><button class="secondary" onclick="clearAll()">CLEAR ALL</button><button class="primary" onclick="window.print()">PRINT / SAVE PDF</button></div>
 </section>
-<footer>Calculation basis: R88 = E100 × (0.20 ÷ 0.98) · E98 = E100 + R88 · DCI = E100 ÷ 1,000 × 86</footer>
+<footer>Calculation basis: E100 input in kL · R88 = E100 × (0.02 ÷ 0.98) · E98 = E100 + R88 · DCI = E100 × 0.086 (L)</footer>
 </main>
 <script>
 const tankNames=['1P','1S','2P','2S','3P','3S','4P','4S','5P','5S','6P','6S'];
@@ -77,11 +77,11 @@ const container=document.getElementById('tanks');
 tankNames.forEach(t=>{
  const card=document.createElement('section');card.className='tank';
  card.innerHTML=`<div class="tank-head"><div class="tank-name">TANK ${t}</div><div class="status" id="status-${t}">NO INPUT</div></div>
- <label for="e100-${t}">E100 INPUT (L)</label><input id="e100-${t}" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter COT volume" oninput="calculate('${t}')"><div class="unit">Input volume from COT / tank</div>
+ <label for="e100-${t}">E100 INPUT (kL)</label><input id="e100-${t}" type="number" min="0" step="any" inputmode="decimal" placeholder="Enter COT volume" oninput="calculate('${t}')"><div class="unit">Input volume from COT / tank (kL)</div>
  <div class="results">
- <div class="result"><small>R88 (L)</small><strong id="r88-${t}">—</strong></div>
- <div class="result"><small>E98 (L)</small><strong id="e98-${t}">—</strong></div>
- <div class="result"><small>DCI (mL)</small><strong id="dci-${t}">—</strong></div>
+ <div class="result"><small>R88 (kL)</small><strong id="r88-${t}">—</strong></div>
+ <div class="result"><small>E98 (kL)</small><strong id="e98-${t}">—</strong></div>
+ <div class="result"><small>DCI (L)</small><strong id="dci-${t}">—</strong></div>
  </div>`;
  container.appendChild(card);
 });
@@ -92,7 +92,7 @@ function calculate(t){
   ['r88','e98','dci'].forEach(k=>document.getElementById(`${k}-${t}`).textContent='—');
   status.textContent='NO INPUT';status.style.color='#849087';status.style.background='#f0f3f1';
  }else{
-  const e=Number(raw),r=e*0.2/0.98, e98=e+r,d=e/1000*86;
+  const e=Number(raw),r=e*0.02/0.98, e98=e+r,d=e*0.086;
   document.getElementById(`r88-${t}`).textContent=fmt(r);
   document.getElementById(`e98-${t}`).textContent=fmt(e98);
   document.getElementById(`dci-${t}`).textContent=fmt(d);
@@ -105,13 +105,13 @@ function updateTotals(){
  tankNames.forEach(t=>{
   const raw=document.getElementById(`e100-${t}`).value;
   if(raw.trim()!=='' && Number.isFinite(Number(raw)) && Number(raw)>=0){
-   const x=Number(raw);e+=x;r+=x*0.2/0.98;e98+=x+x*0.2/0.98;d+=x/1000*86;
+   const x=Number(raw);e+=x;r+=x*0.02/0.98;e98+=x+x*0.02/0.98;d+=x*0.086;
   }
  });
- document.getElementById('totalE100').textContent=fmt(e)+' L';
- document.getElementById('totalR88').textContent=fmt(r)+' L';
- document.getElementById('totalE98').textContent=fmt(e98)+' L';
- document.getElementById('totalDCI').textContent=fmt(d)+' mL';
+ document.getElementById('totalE100').textContent=fmt(e)+' kL';
+ document.getElementById('totalR88').textContent=fmt(r)+' kL';
+ document.getElementById('totalE98').textContent=fmt(e98)+' kL';
+ document.getElementById('totalDCI').textContent=fmt(d)+' L';
 }
 function clearAll(){tankNames.forEach(t=>{document.getElementById(`e100-${t}`).value='';calculate(t)});updateTotals()}
 </script>
